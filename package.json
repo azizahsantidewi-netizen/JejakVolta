@@ -1,0 +1,9 @@
+{
+  "name": "jejakvolta",
+  "version": "1.0.0",
+  "description": "JejakVolta — Media Ajar Interaktif Sel Volta (POGIL + 5E)",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js"
+  }
+}

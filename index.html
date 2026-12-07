@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JejakVolta — Masuk Pembelajaran</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="login-screen">
+    <div class="login-card">
+      <div class="login-brand">
+        <img src="assets/icon-jejakvolta.png" alt="Ikon JejakVolta" style="height:56px; width:auto;" />
+        <img src="assets/logo-jejakvolta.png" alt="JejakVolta" style="height:48px; width:auto;" />
+      </div>
+      <p class="login-subtitle">Media Ajar Interaktif Sel Volta Zn–Cu · Kelas XII</p>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; background:var(--surface-alt); padding:4px; border-radius:12px; border:1px solid var(--border);">
+        <button type="button" class="btn btn-primary" id="tab-siswa" style="justify-content:center; padding:8px;">👩‍🎓 Siswa</button>
+        <button type="button" class="btn btn-secondary" id="tab-guru" style="justify-content:center; padding:8px; border:none;">👩‍🏫 Guru</button>
+      </div>
+
+      <form id="student-login-form" class="login-form">
+        <div class="form-group">
+          <label for="st-nama">Nama Lengkap</label>
+          <input type="text" id="st-nama" placeholder="Contoh: Budi Santoso" required />
+        </div>
+        <div class="form-group">
+          <label for="st-kelas">Kelas</label>
+          <input type="text" id="st-kelas" placeholder="Contoh: XII IPA 1" required />
+        </div>
+        <div class="form-group">
+          <label for="st-kelompok">Nama / Nomor Kelompok</label>
+          <input type="text" id="st-kelompok" placeholder="Contoh: Kelompok 1" required />
+        </div>
+        <div class="form-group">
+          <label for="st-kode">Kode Sesi (dari Guru)</label>
+          <input type="text" id="st-kode" placeholder="Contoh: A7K9P" maxlength="6" style="text-transform:uppercase; font-weight:700; letter-spacing:1px;" required />
+        </div>
+
+        <div id="st-error" class="feedback-box feedback-danger hidden"></div>
+
+        <button type="submit" class="btn btn-primary login-submit">
+          Mulai Pembelajaran →
+        </button>
+      </form>
+
+      <form id="guru-login-form" class="login-form hidden">
+        <div class="form-group">
+          <label for="g-user">Username Guru</label>
+          <input type="text" id="g-user" placeholder="Username guru" required />
+        </div>
+        <div class="form-group">
+          <label for="g-pass">Password</label>
+          <input type="password" id="g-pass" placeholder="••••••••" required />
+        </div>
+        <div id="g-error" class="feedback-box feedback-danger hidden"></div>
+        <button type="submit" class="btn btn-primary login-submit">
+          Masuk ke Dashboard →
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="data-service.js"></script>
+  <script>
+    const tabSiswa = document.getElementById('tab-siswa');
+    const tabGuru = document.getElementById('tab-guru');
+    const formSiswa = document.getElementById('student-login-form');
+    const formGuru = document.getElementById('guru-login-form');
+
+    tabSiswa.addEventListener('click', () => {
+      tabSiswa.className = 'btn btn-primary';
+      tabGuru.className = 'btn btn-secondary';
+      formSiswa.classList.remove('hidden');
+      formGuru.classList.add('hidden');
+    });
+
+    tabGuru.addEventListener('click', () => {
+      tabGuru.className = 'btn btn-primary';
+      tabSiswa.className = 'btn btn-secondary';
+      formGuru.classList.remove('hidden');
+      formSiswa.classList.add('hidden');
+    });
+
+    formSiswa.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('st-error');
+      errBox.classList.add('hidden');
+      const res = window.DataService.loginStudent({
+        nama: document.getElementById('st-nama').value,
+        kelas: document.getElementById('st-kelas').value,
+        kelompok: document.getElementById('st-kelompok').value,
+        kodeSesi: document.getElementById('st-kode').value
+      });
+      if (!res.ok) {
+        errBox.textContent = res.error;
+        errBox.classList.remove('hidden');
+        return;
+      }
+      window.location.href = '/murid/belajar.html';
+    });
+
+    formGuru.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('g-error');
+      errBox.classList.add('hidden');
+      const res = await window.DataService.loginGuru(
+        document.getElementById('g-user').value,
+        document.getElementById('g-pass').value
+      );
+      if (!res.ok) {
+        errBox.textContent = res.error;
+        errBox.classList.remove('hidden');
+        return;
+      }
+      window.location.href = '/guru/dashboard.html';
+    });
+  </script>
+</body>
+</html>
